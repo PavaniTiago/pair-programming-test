@@ -1,0 +1,36 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Reading {
+  id              String    @id @default(cuid())
+  student_id      String
+  book_id         String
+  timestamp       DateTime
+  text            String    @db.Text
+  metadata        Json?     // Using Json type for flexible metadata
+  
+  // AI Analysis fields
+  fluency_score   Float?
+  complexity_fit  String?   // "abaixo", "adequado", "acima"
+  feedback        String?   @db.Text
+  
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
+
+  @@index([student_id])
+  @@index([book_id])
+  @@index([timestamp])
+}
